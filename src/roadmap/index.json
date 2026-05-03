@@ -1,5 +1,46 @@
 {
-  "pitch": "pitch.html",
-  "lanes": [],
-  "standalone": []
+  "pitch": "src/roadmap/pitch.html",
+  "lanes": [
+    {
+      "name": "The Reading Room",
+      "narrative": "Start with a distraction-free reading mode, end with a daily reading habit that makes Ilya the first thing a reader opens in the morning.",
+      "items": [
+        "read-mode.md",
+        "chapter-nav.md",
+        "reading-progress.md"
+      ]
+    },
+    {
+      "name": "The Marked Copy",
+      "narrative": "Start with a wax-pencil highlight, build through marginalia and journaling, and end with a physical book the reader has made entirely their own.",
+      "items": [
+        "highlights.md",
+        "marginalia.md",
+        "reading-journal.md",
+        "export.md",
+        "print-edition.md"
+      ]
+    },
+    {
+      "name": "The AI Compositor",
+      "narrative": "Use AI where the deterministic pipeline falls short, then push further until the app reads alongside the reader as a discreet, well-read companion.",
+      "items": [
+        "ai-compositor.md",
+        "ai-glossary.md"
+      ]
+    },
+    {
+      "name": "The Shelf",
+      "narrative": "Start with a curated front page that solves the cold-start problem, end with a living culture of shared reading built around the public domain.",
+      "items": [
+        "discovery.md",
+        "daily-dispatch.md",
+        "public-shelves.md",
+        "reading-circles.md"
+      ]
+    }
+  ],
+  "standalone": [
+    "mvp.md"
+  ]
 }

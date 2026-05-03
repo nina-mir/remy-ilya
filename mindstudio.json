@@ -1,22 +1,98 @@
 {
   "appId": "c3c9b487-28b7-4fbb-b433-c42663fe256a",
-  "name": "New App",
-  "description": "An empty MindStudio App",
-  "roles": [],
+  "name": "Ilya",
+  "description": "A personal classics workshop. File public domain editions, mark them up at your leisure, and keep your reading copies on a shelf that only you can see.",
+  "auth": {
+    "enabled": true,
+    "methods": ["email-code"],
+    "table": {
+      "name": "users",
+      "columns": {
+        "email": "email",
+        "roles": "roles"
+      }
+    }
+  },
+  "roles": [
+    {
+      "id": "reader",
+      "name": "Reader",
+      "description": "Anyone with a verified email. Can file editions, mark them up, and withdraw them from their library."
+    }
+  ],
   "tables": [
     {
-      "name": "greetings",
-      "path": "dist/methods/src/tables/default.ts",
-      "export": "Greetings"
+      "name": "users",
+      "path": "dist/methods/src/tables/users.ts",
+      "export": "Users"
+    },
+    {
+      "name": "cached_books",
+      "path": "dist/methods/src/tables/cachedBooks.ts",
+      "export": "CachedBooks"
+    },
+    {
+      "name": "user_books",
+      "path": "dist/methods/src/tables/userBooks.ts",
+      "export": "UserBooks"
     }
   ],
   "methods": [
     {
-      "id": "hello-world",
-      "name": "Hello World",
-      "description": "Takes a name and generates a creative AI greeting.",
-      "path": "dist/methods/src/helloWorld.ts",
-      "export": "helloWorld"
+      "id": "sign-up-reader",
+      "name": "Sign Up Reader",
+      "description": "Idempotent post-verification setup. Fills in default fields on the user row.",
+      "path": "dist/methods/src/signUpReader.ts",
+      "export": "signUpReader"
+    },
+    {
+      "id": "search-books",
+      "name": "Search Books",
+      "description": "Free-text search through Gutendex for Project Gutenberg titles and authors.",
+      "path": "dist/methods/src/searchBooks.ts",
+      "export": "searchBooks"
+    },
+    {
+      "id": "file-edition",
+      "name": "File Edition",
+      "description": "Begin filing a Project Gutenberg book into the reader's library. Returns immediately, processes asynchronously.",
+      "path": "dist/methods/src/fileEdition.ts",
+      "export": "fileEdition"
+    },
+    {
+      "id": "list-my-library",
+      "name": "List My Library",
+      "description": "Return the current reader's filed editions, ordered by most recently marked up.",
+      "path": "dist/methods/src/listMyLibrary.ts",
+      "export": "listMyLibrary"
+    },
+    {
+      "id": "get-my-edition",
+      "name": "Get My Edition",
+      "description": "Return one of the reader's filed editions, including its full markdown content.",
+      "path": "dist/methods/src/getMyEdition.ts",
+      "export": "getMyEdition"
+    },
+    {
+      "id": "set-my-edition",
+      "name": "Set My Edition",
+      "description": "Save the reader's marked-up markdown content for one of their editions.",
+      "path": "dist/methods/src/setMyEdition.ts",
+      "export": "setMyEdition"
+    },
+    {
+      "id": "withdraw-my-edition",
+      "name": "Withdraw My Edition",
+      "description": "Remove one of the reader's editions from their library.",
+      "path": "dist/methods/src/withdrawMyEdition.ts",
+      "export": "withdrawMyEdition"
+    },
+    {
+      "id": "reprocess-all-editions",
+      "name": "Reprocess All Editions",
+      "description": "Maintenance: re-runs the Gutenberg processing pipeline against every cached book and updates each reader's working copy. Restricted to the system role in production.",
+      "path": "dist/methods/src/reprocessAllEditions.ts",
+      "export": "reprocessAllEditions"
     }
   ],
   "interfaces": [
@@ -25,5 +101,32 @@
       "path": "dist/interfaces/web/web.json"
     }
   ],
-  "scenarios": []
+  "scenarios": [
+    {
+      "id": "empty-shelf",
+      "name": "Empty Shelf",
+      "description": "A brand new reader, library is empty.",
+      "path": "dist/methods/.scenarios/emptyShelf.ts",
+      "export": "emptyShelf",
+      "roles": ["reader"]
+    },
+    {
+      "id": "stocked-library",
+      "name": "Stocked Library",
+      "description": "A reader with several filed classics, some recently marked up.",
+      "path": "dist/methods/.scenarios/stockedLibrary.ts",
+      "export": "stockedLibrary",
+      "roles": ["reader"]
+    },
+    {
+      "id": "mid-import",
+      "name": "Mid-Import",
+      "description": "A reader watching a new edition come in. One ready, one in 'processing' status.",
+      "path": "dist/methods/.scenarios/midImport.ts",
+      "export": "midImport",
+      "roles": ["reader"]
+    }
+  ],
+  "iconUrl": "https://i.mscdn.ai/a64c2972-fb4a-49e2-8f42-a6eaf1a47789/generated-images/f2a7812a-63d3-4899-aba3-429209253b03.png",
+  "openGraphShareImageUrl": "https://i.mscdn.ai/a64c2972-fb4a-49e2-8f42-a6eaf1a47789/generated-images/2c0ee72a-5a15-4cf0-851d-d37640320564.png"
 }

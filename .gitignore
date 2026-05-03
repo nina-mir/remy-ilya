@@ -8,3 +8,7 @@ node_modules/
 .remy-design-sample.json
 .remy-plan.md
 .project-status.json
+.remy-brand.cache.json
+.remy-brand.json
+.remy-notes.md
+dist/interfaces/web/dist/

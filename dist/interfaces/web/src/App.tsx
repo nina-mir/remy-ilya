@@ -1,134 +1,60 @@
-import { useRef, useState, useCallback } from 'react';
-import { create } from 'zustand';
-import api from './api';
-import styles from './App.module.css';
-
-interface Greeting {
-  id: string;
-  name: string;
-  greeting: string;
-}
-
-// ---------------------------------------------------------------------------
-// Global store
-// ---------------------------------------------------------------------------
-
-interface Store {
-  greetings: Greeting[];
-  addGreeting: (greeting: Greeting) => void;
-}
-
-const useStore = create<Store>((set) => ({
-  greetings: [],
-  addGreeting: (greeting) =>
-    set((state) => ({ greetings: [greeting, ...state.greetings] })),
-}));
-
-// ---------------------------------------------------------------------------
-// App
-// ---------------------------------------------------------------------------
+import { useEffect } from 'react';
+import { Route, Switch, Redirect, useLocation, Router as WouterRouter } from 'wouter';
+import { useStore } from './store';
+import { useNavigate } from './hooks/useNavigate';
+import EnterPage from './pages/EnterPage';
+import LibraryPage from './pages/LibraryPage';
+import FilePage from './pages/FilePage';
+import EditorPage from './pages/EditorPage';
 
 export default function App() {
-  const [name, setName] = useState('');
-  const [streamText, setStreamText] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const greetings = useStore((s) => s.greetings);
-  const addGreeting = useStore((s) => s.addGreeting);
+  return (
+    <WouterRouter>
+      <AppRouter />
+    </WouterRouter>
+  );
+}
 
-  const handleSubmit = useCallback(async () => {
-    const trimmed = name.trim();
-    if (!trimmed || isLoading) return;
+function AppRouter() {
+  const user = useStore((s) => s.user);
+  const authReady = useStore((s) => s.authReady);
+  const navigate = useNavigate();
+  const [location] = useLocation();
 
-    setIsLoading(true);
-    setStreamText('');
-    try {
-      const result = (await api.helloWorld(
-        { name: trimmed },
-        {
-          stream: true,
-          onToken: (text: string) => setStreamText(text),
-        },
-      )) as Greeting;
-
-      addGreeting(result);
-      setStreamText('');
-      setName('');
-      inputRef.current?.focus();
-    } finally {
-      setIsLoading(false);
-      setStreamText('');
+  // Redirect anonymous visitors away from protected routes once auth has
+  // settled. /enter is the only public route. The masthead settle animation
+  // on the entry screen depends on landing there fresh, so we want the
+  // redirect to use the same view-transition fade that internal navigation
+  // uses.
+  useEffect(() => {
+    if (!authReady) return;
+    const isEnter = location === '/enter';
+    if (!user && !isEnter) {
+      navigate('/enter', true);
+    } else if (user && isEnter) {
+      navigate('/', true);
     }
-  }, [name, isLoading, addGreeting]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authReady, user, location]);
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') handleSubmit();
-  };
-
-  const allItems = [
-    ...(isLoading && streamText
-      ? [
-          {
-            id: '_stream',
-            name: name.trim(),
-            greeting: streamText,
-            isStreaming: true,
-          },
-        ]
-      : []),
-    ...greetings.map((g) => ({ ...g, isStreaming: false })),
-  ];
+  // Until auth resolves, render Linen Cream and nothing else. No spinner —
+  // the spec forbids them. The first paint is the cream surface; whichever
+  // route resolves takes over with the route-fade.
+  if (!authReady) {
+    return <div className="page" aria-hidden="true" />;
+  }
 
   return (
-    <div className={styles.page}>
-      <div className={styles.content}>
-        <div className={styles.header}>
-          <h1 className={styles.title}>Hello World</h1>
-          <p className={styles.subtitle}>AI-powered greetings</p>
-        </div>
-
-        <div className={styles.inputArea}>
-          <input
-            ref={inputRef}
-            className={styles.nameInput}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="Enter your name"
-            disabled={isLoading}
-            autoFocus
-          />
-          <button
-            className={styles.submitButton}
-            onClick={handleSubmit}
-            disabled={!name.trim() || isLoading}
-            data-loading={isLoading || undefined}
-          >
-            {isLoading ? 'Thinking...' : 'Say Hello'}
-          </button>
-        </div>
-
-        {allItems.length > 0 ? (
-          <div className={styles.listSection}>
-            {allItems.map((item, i) => (
-              <div key={item.id}>
-                {i > 0 && <div className={styles.divider} />}
-                <div className={styles.card}>
-                  <p className={styles.cardGreeting}>
-                    {item.greeting}
-                    {item.isStreaming && (
-                      <span className={styles.streamingDot} />
-                    )}
-                  </p>
-                  <p className={styles.cardName}>{item.name}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className={styles.emptyState}>No greetings yet</div>
-        )}
-      </div>
-    </div>
+    <Switch>
+      <Route path="/enter" component={EnterPage} />
+      <Route path="/" component={LibraryPage} />
+      <Route path="/file" component={FilePage} />
+      <Route path="/book/:id">
+        {(params) => <EditorPage id={params.id} />}
+      </Route>
+      <Route>
+        <Redirect to="/" replace />
+      </Route>
+    </Switch>
   );
 }
