@@ -1034,12 +1034,25 @@ html, body {
   width: 100%;
 }
 
+/* Closing-slide-specific wordmark cap. The base .wordmark rule sets
+   aspect-ratio: 1/1 with max-width 560px, which is fine for the cover
+   slide but too tall here — the closing slide stacks the wordmark plus
+   a rule, kicker, headline, body, second rule, URL block, dateline,
+   and maker line. On a tall viewport with everything at clamp() max,
+   the column overflows 100svh and the wordmark crops from the top.
+   Capping by min(width, vh) keeps the wordmark within a fraction of
+   viewport height so the rest of the stack always fits. */
+.closing .wordmark {
+  max-width: min(420px, 32svh);
+  margin-bottom: 4px;
+}
+
 .closing-headline {
   font-family: var(--display);
   font-weight: 500;
-  font-size: clamp(40px, 6vw, 80px);
+  font-size: clamp(36px, 5vw, 64px);
   line-height: 1.04;
-  margin: clamp(16px, 2.4vw, 26px) 0 14px;
+  margin: clamp(14px, 2vw, 22px) 0 12px;
   color: var(--umber);
   letter-spacing: -0.005em;
   text-wrap: balance;
@@ -1073,7 +1086,7 @@ html, body {
 .closing-url {
   font-family: var(--display);
   font-weight: 500;
-  font-size: clamp(30px, 4.4vw, 56px);
+  font-size: clamp(28px, 3.6vw, 44px);
   letter-spacing: 0.02em;
   color: var(--umber);
   text-decoration: none;
