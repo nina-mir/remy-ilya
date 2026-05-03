@@ -25,15 +25,22 @@ When a brand-new reader completes their first verification, [three welcome editi
 When a user verifies their email for the first time, the platform creates the row in `users` with `email` populated. Our `signUpReader` method (called from the post-verification hook on the frontend) fills in the rest: assigns the "reader" role, sets `displayName` to a derived default ("the reader at example.com" if nothing is provided), sets `joined_at` to now.
 
 ~~~
-Welcome books — architectural note. We deliberately drive the welcome-book filings from the FRONTEND rather than from inside `signUpReader`. The first attempt was server-side: fire three `fileEdition` calls from within `signUpReader` itself. This hit a platform SDK initialization race — the User-typed column prefix registry isn't always populated before the first write in a cold execution, so the first welcome book's row went into the database without the `@@user@@` prefix that subsequent writes correctly received. The mismatched row then became invisible to filter()s keyed on `auth.userId`.
+Welcome books — architectural note. Two distinct platform SDK behaviours have caused production bugs in this flow, both rooted in the same User-typed column prefix race. The first occurs on the WRITE side: in a cold execution, the User-column prefix registry can be unpopulated when the first write hits, so the row goes in without the `@@user@@` prefix. The second occurs on the READ side, in two flavours:
 
-Driving filings from separate frontend API calls helps — each call lands in its own server execution with its own SDK initialization — but isn't sufficient on its own. We learned in production that `signUpReader` itself can return `isNewReader: true` on a re-sign-in (a separate stale-read in the User-column layer), causing the welcome-book loop to fire a second time against a library that's already populated. The two failed `fileEdition` calls (UNIQUE constraint violations) then surfaced as user-visible errors.
+  - **Filter-side prefix application is racy.** A query like `UserBooks.filter((b, $) => b.user_id === $.userId)` can compile to SQL with `$.userId` un-prefixed, returning zero rows even when the rows exist with the prefix. We've seen this in production: the `user_books` table shows three books for a reader, but `listMyLibrary` returns zero or one.
+  - **Stale reads.** `Users.get(auth.userId)` can return `joined_at: null` on a cold execution even when the database has it set. This is what caused `signUpReader.isNewReader` to return `true` for a returning reader on their second sign-in.
 
-The final design has two layers of defence:
+Read-side prefix STRIPPING (when results are returned to JS) is reliable. So is primary-key lookup via `Table.get(id)` followed by JS-side ownership check. The unreliable surface is User-column-bound SQL filters.
 
-1. **Library state, not flags, decides whether to file.** After verification, the frontend awaits `signUpReader`, refreshes the library, and only fires the welcome-book loop if the library is currently empty. A localStorage idempotency key (`ilya:welcome-attempted:v1:{userId}`) prevents the loop from re-firing for a reader who deliberately withdrew every welcome book and signed back in. The `isNewReader` flag from `signUpReader` is informational only.
+The app's defence has three layers:
 
-2. **`fileEdition`'s catch path is bulletproof.** When the placeholder push fails with a UNIQUE constraint, `fileEdition` calls `locateExistingRow(userId, gutenbergId, err)` — a helper that first tries the natural User-column filter, then falls back to a `gutenberg_id`-only filter with a JS-side match on `user_id`. The fallback works around the SDK's cold-start prefix race because read-side prefix stripping is reliable (only filter-side prefix application is racy). If either strategy locates the row, `fileEdition` returns it as if filing succeeded; only a genuinely missing row re-throws.
+1. **`listMyLibrary` reads all rows and filters in JS.** Plain UUID equality on the stripped `user_id` field is reliable. The cost is small for an app of this size; the correctness gain is total.
+
+2. **Library state, not flags, decides whether to file welcome books.** After verification, the frontend awaits `signUpReader`, refreshes the library, and only fires the welcome-book loop if the library is currently empty. A localStorage idempotency key (`ilya:welcome-attempted:v1:{userId}`) prevents the loop from re-firing for a reader who deliberately withdrew every welcome book and signed back in. The `isNewReader` flag from `signUpReader` is informational only.
+
+3. **`fileEdition`'s catch path is bulletproof.** When the placeholder push fails with a UNIQUE constraint, `fileEdition` calls `locateExistingRow(userId, gutenbergId, err)` — a helper that first tries the natural User-column filter, then falls back to a `gutenberg_id`-only filter with a JS-side match on `user_id`. The fallback works around the same race because read-side prefix stripping is reliable.
+
+Ownership-checked methods that operate on a single edition (`getMyEdition`, `setMyEdition`, `withdrawMyEdition`) use `UserBooks.get(id)` followed by a JS comparison `row.user_id !== userId` — primary-key lookup is unaffected by the race, and the JS comparison works because of read-side prefix stripping.
 ~~~
 ## The Library
 

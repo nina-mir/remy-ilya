@@ -24,8 +24,21 @@ export async function listMyLibrary(): Promise<{ entries: LibraryEntry[] }> {
     throw new Error('You must be signed in to view your library.');
   }
 
-  // bindings: lifts closure var so filter compiles to SQL
-  const rows = await UserBooks.filter((b, $) => b.user_id === $.userId, { userId });
+  // We deliberately do NOT use `UserBooks.filter(b => b.user_id === $.userId)`
+  // here, even though that's the natural query. The platform SDK has a
+  // cold-start race in which the User-typed column prefix registry isn't
+  // populated by the time the filter compiles to SQL — when that happens,
+  // `$.userId` goes into the WHERE clause without the `@@user@@` prefix
+  // that all the rows have, and the query returns 0 rows for a reader
+  // whose books exist. We've seen this in production: the user_books
+  // table shows 3 rows for a reader, but listMyLibrary returns 0 or 1.
+  //
+  // Read-side prefix stripping IS reliable. So we read all user_books rows
+  // and JS-filter by user_id. Plain UUID equality holds. For an app of
+  // this size (small per-user libraries, modest user count) the read cost
+  // is negligible compared to the correctness cost of the race.
+  const allRows = await UserBooks.toArray();
+  const rows = allRows.filter(b => b.user_id === userId);
 
   const entries: LibraryEntry[] = rows
     .map(r => ({
