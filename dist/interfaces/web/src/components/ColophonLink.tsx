@@ -65,6 +65,16 @@ function ColophonNotice({ onClose }: { onClose: () => void }) {
         <ul className="colophon-links">
           <li>
             <a
+              href="/pitch.html"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              the prospectus
+            </a>
+            <span className="colophon-link-label">— what Ilya is for</span>
+          </li>
+          <li>
+            <a
               href="https://nina-mir.github.io/words/"
               target="_blank"
               rel="noopener noreferrer"
