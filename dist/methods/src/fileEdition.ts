@@ -62,21 +62,13 @@ export async function fileEdition(input: {
       });
       return { id: created.id, gutenbergId, status: 'ready' };
     } catch (err) {
-      // Defensive: if a concurrent operation slipped a row in
-      // between our read and this write, the unique constraint on
-      // `(user_id, gutenberg_id)` will fire. Treat that as "already
-      // filed" — re-read and return the row that's now there.
-      // Filing is idempotent from the user's perspective: hitting
-      // the same book twice should produce one row, not two errors.
-      const e = err as { code?: string; message?: string };
-      if (e?.code === 'unique_constraint_violated' || /UNIQUE constraint failed/.test(e?.message ?? '')) {
-        const racedRow = await UserBooks.findOne(
-          (b, $) => b.user_id === $.userId && b.gutenberg_id === $.gutenbergId,
-          $ownership,
-        );
-        if (racedRow) {
-          return { id: racedRow.id, gutenbergId, status: racedRow.status as UserBookStatus };
-        }
+      // Defensive: a UNIQUE constraint here means the row already
+      // exists — either from a concurrent call or from a previous
+      // attempt the original findOne missed. Treat as "already
+      // filed" and return the existing row's id.
+      const racedRow = await locateExistingRow(userId, gutenbergId, err);
+      if (racedRow) {
+        return { id: racedRow.id, gutenbergId, status: racedRow.status as UserBookStatus };
       }
       throw err;
     }
@@ -117,17 +109,10 @@ export async function fileEdition(input: {
       });
     } catch (err) {
       // Same defence as the cache-hit branch: a unique-constraint
-      // race means the row was just created concurrently. Re-read
-      // and use that row instead of failing the user's filing.
-      const e = err as { code?: string; message?: string };
-      if (e?.code === 'unique_constraint_violated' || /UNIQUE constraint failed/.test(e?.message ?? '')) {
-        const racedRow = await UserBooks.findOne(
-          (b, $) => b.user_id === $.userId && b.gutenberg_id === $.gutenbergId,
-          $ownership,
-        );
-        if (racedRow) {
-          return { id: racedRow.id, gutenbergId, status: racedRow.status as UserBookStatus };
-        }
+      // race means the row already exists. Re-read and use it.
+      const racedRow = await locateExistingRow(userId, gutenbergId, err);
+      if (racedRow) {
+        return { id: racedRow.id, gutenbergId, status: racedRow.status as UserBookStatus };
       }
       throw err;
     }
@@ -220,4 +205,46 @@ async function runImportPipeline(userBookId: string, gutenbergId: string): Promi
       console.error('Failed to mark user_book as failed', updateErr);
     });
   }
+}
+
+// Locate an existing user_books row for (userId, gutenbergId) after a
+// failed push. Used by the catch blocks above to recover from UNIQUE
+// constraint races without surfacing the error to the user.
+//
+// We try TWO lookup strategies in order:
+//   1. The natural User-column filter (user_id === $.userId).
+//   2. A broader filter on gutenberg_id only, then JS-side match on
+//      user_id. This works around a known SDK race where, on a cold
+//      execution, the User-column prefix isn't applied to the bound
+//      $.userId value during SQL compilation, causing strategy (1)
+//      to return null even when the row exists. Read-side prefix
+//      stripping is reliable, so the JS comparison succeeds.
+//
+// Returns null only if the row genuinely doesn't exist — in which
+// case the caller should re-throw the original error.
+async function locateExistingRow(
+  userId: string,
+  gutenbergId: string,
+  err: unknown,
+) {
+  const e = err as { code?: string; message?: string };
+  const isUnique =
+    e?.code === 'unique_constraint_violated' ||
+    /UNIQUE constraint failed/.test(e?.message ?? '');
+  if (!isUnique) return null;
+
+  // Strategy 1: natural User-column filter.
+  const direct = await UserBooks.findOne(
+    (b, $) => b.user_id === ($.userId as typeof b.user_id) && b.gutenberg_id === $.gutenbergId,
+    { userId, gutenbergId }, // bindings: lifts closure vars so filter compiles to SQL
+  );
+  if (direct) return direct;
+
+  // Strategy 2: gutenberg_id only, JS-filter on user_id. Read-side
+  // prefix stripping returns plain UUIDs, so the JS equality holds.
+  const candidates = await UserBooks.filter(
+    (b, $) => b.gutenberg_id === $.gutenbergId,
+    { gutenbergId }, // bindings: lifts closure var so filter compiles to SQL
+  );
+  return candidates.find(b => b.user_id === userId) ?? null;
 }

@@ -73,35 +73,49 @@ export default function EnterPage() {
     setCodeError(null);
     try {
       await auth.verifyEmailCode(verificationId, value);
-      // Idempotent post-verification setup. Returns isNewReader=true on
-      // the very first call for this user; subsequent calls are no-ops
-      // and return isNewReader=false.
-      const { isNewReader } = await api.signUpReader({});
+      // Idempotent post-verification setup — fills in default fields on
+      // the user row. The returned `isNewReader` flag is informational
+      // only; we do NOT trust it to gate welcome-book filing because
+      // it has been known to flip back to `true` on a re-sign-in due
+      // to a stale read in the SDK's User-column layer. Library state
+      // is the real source of truth.
+      const me = await api.signUpReader({});
+
+      // Pre-warm the library so we can decide whether to file welcome
+      // books based on what the reader actually has, not a flag.
+      await refresh();
+      const library = useStore.getState().library ?? [];
 
       // Welcome books — file three classics for brand-new readers so
-      // their library isn't empty on first arrival. Each fileEdition is
-      // its own API call (its own server execution), which is the
-      // simplest reliable way to avoid any cross-call platform state
-      // races. We fire them sequentially so each one completes before
-      // the next begins; total time on cache-hits is ~600ms which is
-      // fine inside the verification UX (the success animation hides
-      // the latency anyway).
-      //
-      // If filing fails for any reason we keep going — the user lands
-      // in the library and can still file books manually.
-      if (isNewReader) {
+      // their library isn't empty on first arrival. We file them when:
+      //   1. The library is currently empty, AND
+      //   2. We have not already attempted welcome books for this
+      //      reader on this browser (localStorage idempotency key).
+      // The localStorage flag means a reader who deliberately withdraws
+      // every welcome book and signs out will not get them refiled on
+      // the next sign-in. The empty-library check is the safety net
+      // for any case where signUpReader's flag is wrong.
+      const welcomeKey = `ilya:welcome-attempted:v1:${me.id}`;
+      const alreadyAttempted = (() => {
+        try { return localStorage.getItem(welcomeKey) === '1'; }
+        catch { return false; }
+      })();
+
+      if (library.length === 0 && !alreadyAttempted) {
         const WELCOME_BOOKS = ['1342', '36', '1056'];
         for (const id of WELCOME_BOOKS) {
           try {
             await api.fileEdition({ source: id });
           } catch (err) {
+            // Most common failure here is a UNIQUE constraint when a
+            // book is already filed — benign, treat as success.
             console.warn(`welcome book ${id} failed to file`, err);
           }
         }
+        try { localStorage.setItem(welcomeKey, '1'); } catch { /* private mode */ }
+        // Refresh once more so the library carries the new editions.
+        await refresh();
       }
-
-      // Pre-warm the library so the next screen renders without a fetch wait.
-      await refresh();
       setStage('success');
       // Brief pause so the success state can register, then navigate.
       setTimeout(() => navigate('/', true), 450);

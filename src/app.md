@@ -14,25 +14,27 @@ Single web interface for v1. The architecture is built so additional interfaces 
 ~~~
 
 ## The Reader
-A person who has signed up and verified their email. Every reader has a private library that no one else can see. Authentication is by [email code]{Email-code only for v1. SMS is intentionally not enabled to keep the auth surface area small. The auth-table is the `users` table, with the platform-managed `email` column. The user's display name (their preferred reading name) is captured optionally during onboarding but never required.}.
-
-When a brand-new reader completes their first verification, [three welcome editions are filed automatically]{The frontend, after `signUpReader` returns `isNewReader: true`, calls `fileEdition` three times sequentially — once each for Pride and Prejudice (Gutenberg ID 1342), The War of the Worlds (36), and Martin Eden (1056). The reader lands on a library that's already filling in: three classics arriving via the IN SETTING animation, then resolving into ready editions.}. The reader doesn't land on an empty shelf — they arrive into a library already starting to populate.
+Anyone with a verified email is a Reader. There are no other roles. Sign-in is one-step: enter an email, receive a six-digit code, type it back. The platform handles the verification; the app handles the welcome.
 
 ~~~
-Auth manifest config:
-- methods: ["email-code"]
-- table: users
-- columns: { email: "email", roles: "roles" }
+Uses the platform's built-in email-code auth. Manifest declares one role (`reader`) and an auth-mapped `users` table.
+~~~
 
-Roles: [{ id: "reader", name: "Reader" }]
+When a brand-new reader completes their first verification, [three welcome editions are filed automatically]{Welcome books are Pride and Prejudice (Gutenberg ID 1342), The War of the Worlds (36), and Martin Eden (1056). Each is a separate `fileEdition` call from the frontend, fired sequentially after `signUpReader` returns. The reader lands on a library that's already filling in via the IN SETTING animation, then resolves into ready editions.}. The reader doesn't land on an empty shelf — they arrive into a library already starting to populate.
 
 When a user verifies their email for the first time, the platform creates the row in `users` with `email` populated. Our `signUpReader` method (called from the post-verification hook on the frontend) fills in the rest: assigns the "reader" role, sets `displayName` to a derived default ("the reader at example.com" if nothing is provided), sets `joined_at` to now.
 
-Welcome books — architectural note. We deliberately drive the welcome-book filings from the FRONTEND rather than from inside `signUpReader`. The first attempt was server-side: fire three `fileEdition` calls from within `signUpReader` itself. This hit a platform SDK initialization race — the User-typed column prefix registry isn't always populated before the first write in a cold execution, so the first welcome book's row went into the database without the `@@user@@` prefix that subsequent writes correctly received. The mismatched row then became invisible to filter()s keyed on `auth.userId`. Different books were lost on different signups, depending on which one happened to win the race.
-
-The reliable fix is to drive each filing from a separate frontend API call. Each call lands in its own server execution with its own SDK initialization, so the registry is always warm by the time the write hits. `signUpReader` returns `isNewReader: true` on the call that flipped `joined_at` from null; the frontend reads that flag and fires three sequential `api.fileEdition({ source })` calls. Total time on cache hits is ~600ms, which the verification success animation hides comfortably.
 ~~~
+Welcome books — architectural note. We deliberately drive the welcome-book filings from the FRONTEND rather than from inside `signUpReader`. The first attempt was server-side: fire three `fileEdition` calls from within `signUpReader` itself. This hit a platform SDK initialization race — the User-typed column prefix registry isn't always populated before the first write in a cold execution, so the first welcome book's row went into the database without the `@@user@@` prefix that subsequent writes correctly received. The mismatched row then became invisible to filter()s keyed on `auth.userId`.
 
+Driving filings from separate frontend API calls helps — each call lands in its own server execution with its own SDK initialization — but isn't sufficient on its own. We learned in production that `signUpReader` itself can return `isNewReader: true` on a re-sign-in (a separate stale-read in the User-column layer), causing the welcome-book loop to fire a second time against a library that's already populated. The two failed `fileEdition` calls (UNIQUE constraint violations) then surfaced as user-visible errors.
+
+The final design has two layers of defence:
+
+1. **Library state, not flags, decides whether to file.** After verification, the frontend awaits `signUpReader`, refreshes the library, and only fires the welcome-book loop if the library is currently empty. A localStorage idempotency key (`ilya:welcome-attempted:v1:{userId}`) prevents the loop from re-firing for a reader who deliberately withdrew every welcome book and signed back in. The `isNewReader` flag from `signUpReader` is informational only.
+
+2. **`fileEdition`'s catch path is bulletproof.** When the placeholder push fails with a UNIQUE constraint, `fileEdition` calls `locateExistingRow(userId, gutenbergId, err)` — a helper that first tries the natural User-column filter, then falls back to a `gutenberg_id`-only filter with a JS-side match on `user_id`. The fallback works around the SDK's cold-start prefix race because read-side prefix stripping is reliable (only filter-side prefix application is racy). If either strategy locates the row, `fileEdition` returns it as if filing succeeded; only a genuinely missing row re-throws.
+~~~
 ## The Library
 
 The library is the reader's home. It shows every edition they have filed, ordered by most recently marked up. Each entry shows the [book title]{Cormorant Garamond, 28px, Umber Ink. Linked to the editor for that edition.}, the [author]{IM Fell English italic, 15px, Umber Soft. Set as "by {author}".}, a [kicker]{Smallcaps Label, 12px, Burnt Ochre by default. Reads "FILED · {DD MMM}" with the date filed in two-letter month abbreviation, day in numerals.}, and a [last-marked-up timestamp]{IM Fell English italic caption, 13px, Umber Faint. Reads "last marked up — {relative time}". If the edition has never been edited beyond the initial import, it reads "untouched since filing".}.
@@ -176,7 +178,7 @@ The backend exposes these methods, all callable from the web frontend:
 
 | Method | Purpose | Auth |
 |---|---|---|
-| `signUpReader` | Called after every email verification. Idempotent: fills in non-platform-managed fields on the user row (display name default, joined_at, role assignment) only on the first call for a given user. Returns `isNewReader: true` on the call that flipped joined_at from null, `false` otherwise — the frontend uses that flag to decide whether to file the welcome books. Does NOT file welcome books itself; see "The Reader" for why filing is driven from the frontend instead. | Authenticated |
+| `signUpReader` | Called after every email verification. Idempotent: fills in non-platform-managed fields on the user row (display name default, joined_at, role assignment) only on the first call for a given user. Also returns `isNewReader: true` on the call that flipped joined_at from null — but this flag is informational only; welcome-book filing is gated on actual library state, not this flag. See "The Reader" for the full architecture. | Authenticated |
 | `searchBooks` | Free-text search via Gutendex. Input: query string. Returns up to 24 results with id, title, author, language. | Authenticated |
 | `fileEdition` | Begin filing a book by gutenberg_id (or extracted from URL/raw input). Returns the user_books row ID immediately, kicks off async pipeline. | Authenticated |
 | `listMyLibrary` | List the current reader's user_books rows, ordered by most recently marked up. | Authenticated |

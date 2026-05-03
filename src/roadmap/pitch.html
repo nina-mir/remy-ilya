@@ -82,18 +82,11 @@ html, body {
 .progress-seg.active .fill { width: 100%; }
 
 /* ============ Tap zones ============ */
-/* Tap-zones — narrow strips on the left/right edges, so the middle of
-   each slide stays free for hovering links and content (e.g. mockup
-   captions, future inline links). Cover the full height edge-only,
-   not the whole viewport. */
 .tap-zones { position: fixed; inset: 0; display: flex; z-index: 50; pointer-events: none; }
 .tap-zone { height: 100%; -webkit-tap-highlight-color: transparent; pointer-events: auto; cursor: pointer; }
 .tap-prev { width: 18%; }
 .tap-next { width: 18%; margin-left: auto; }
 
-/* Chevrons — transparent backgrounds. Just the glyph, faintly drawn
-   against the slide. Hover darkens the chevron colour without painting
-   a solid card behind it. */
 .chevron {
   position: fixed;
   top: 50%;
@@ -207,9 +200,6 @@ html, body {
 /* ============ Type primitives ============ */
 .kicker {
   font-family: var(--sc);
-  /* Bumped from clamp(10px, 1vw, 12px). Kickers are the small
-     newspaper-style "An Editorial — on Marginalia" labels above
-     the headlines on each slide; they need to read clearly. */
   font-size: clamp(12px, 1.15vw, 14.5px);
   letter-spacing: 0.26em;
   text-transform: uppercase;
@@ -243,10 +233,6 @@ html, body {
 .body-text {
   font-family: var(--body);
   font-style: italic;
-  /* Bumped from clamp(14px, 1.3vw, 17px). Body prose on a presentation
-     deck needs to read at conversational distance, not laptop-only.
-     Minimum 17px keeps mobile preview legible; maximum 22px gives
-     desktop the headline-adjacent weight body copy needs. */
   font-size: clamp(17px, 1.55vw, 22px);
   line-height: 1.6;
   color: var(--umber);
@@ -268,26 +254,26 @@ html, body {
   flex-direction: column;
   align-items: stretch;
   justify-content: center;
-  padding: clamp(64px, 9vw, 110px) clamp(24px, 6vw, 80px);
+  padding: clamp(48px, 7vw, 90px) clamp(24px, 6vw, 80px);
 }
 
 .cover-inner {
   text-align: center;
-  max-width: 720px;
+  max-width: 760px;
   margin: 0 auto;
   width: 100%;
 }
 
 .wordmark {
   width: 100%;
-  max-width: 600px;
+  max-width: 560px;
   height: auto;
   aspect-ratio: 1 / 1;
   object-fit: contain;
   display: block;
   margin: 0 auto 8px;
 }
-@media (max-width: 600px) { .wordmark { max-width: 360px; } }
+@media (max-width: 600px) { .wordmark { max-width: 320px; } }
 
 .cover-subtitle {
   font-family: var(--display);
@@ -295,28 +281,36 @@ html, body {
   font-weight: 400;
   font-size: clamp(20px, 2.8vw, 32px);
   color: var(--umber);
-  margin: 22px auto;
+  margin: 18px auto 22px;
   letter-spacing: 0.005em;
   text-wrap: balance;
 }
 
-.cover-dateline {
+.cover-url-block {
+  margin: 16px auto 0;
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+
+.cover-live-tag {
   font-family: var(--sc);
   font-size: clamp(10px, 1vw, 12px);
   letter-spacing: 0.32em;
   text-transform: uppercase;
-  color: var(--umber);
-  margin-top: 16px;
+  color: var(--brick);
 }
 
-.cover-fleuron {
-  position: absolute;
-  bottom: 56px;
-  left: 50%;
-  transform: translateX(-50%);
+.cover-url {
   font-family: var(--display);
-  color: var(--umber-faint);
-  font-size: 26px;
+  font-weight: 500;
+  font-size: clamp(28px, 3.6vw, 44px);
+  letter-spacing: 0.02em;
+  color: var(--umber);
+  text-decoration: none;
+  border-bottom: 1px solid var(--umber);
+  padding-bottom: 3px;
+  display: inline-block;
 }
 
 .cover-corners {
@@ -334,6 +328,16 @@ html, body {
   pointer-events: none;
 }
 .cover-corners .right { color: var(--ochre); }
+
+.cover-fleuron {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--display);
+  color: var(--umber-faint);
+  font-size: 22px;
+}
 
 /* ====================================================================
    SLIDE 2 — THE STATE OF THINGS  (the 70,000 hero)
@@ -396,8 +400,6 @@ html, body {
 
 .col-title {
   font-family: var(--sc);
-  /* Bumped from clamp(10px, 1vw, 12px). The smallcaps column titles
-     are presentation-tier headers; deserve more weight. */
   font-size: clamp(13px, 1.25vw, 15px);
   letter-spacing: 0.24em;
   text-transform: uppercase;
@@ -406,68 +408,73 @@ html, body {
 }
 
 /* ====================================================================
-   SLIDE 3 — A READER'S COPY
+   SLIDE 3 — THE MISSING MIDDLE
 ==================================================================== */
-.s-insight {
+.s-middle {
   display: grid;
-  grid-template-rows: auto auto auto;
-  max-width: 980px;
+  grid-template-rows: auto 1fr;
+  gap: clamp(20px, 3vw, 36px);
+  align-content: center;
+  max-width: 1060px;
   margin: 0 auto;
   width: 100%;
-  align-content: center;
-  gap: clamp(20px, 3vw, 36px);
 }
+.middle-top { display: grid; gap: 12px; }
+.middle-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  border-top: 1px solid var(--umber);
+}
+@media (max-width: 880px) {
+  .middle-cols { grid-template-columns: 1fr; }
+}
+.middle-cell {
+  padding: clamp(16px, 2.4vw, 28px) clamp(14px, 2vw, 24px);
+  border-bottom: 1px solid var(--umber);
+  border-right: 1px solid var(--umber);
+}
+.middle-cell:last-child { border-right: 0; }
+@media (max-width: 880px) { .middle-cell { border-right: 0 !important; } }
 
-.insight-headline {
+.middle-num {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(16px, 1.8vw, 22px);
+  color: var(--ochre);
+  margin-bottom: 6px;
+  letter-spacing: 0.04em;
+}
+.middle-title {
+  font-family: var(--sc);
+  font-size: clamp(12px, 1.2vw, 15px);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  color: var(--umber);
+}
+.middle-cell.gap .middle-title { color: var(--brick); }
+.middle-headline {
   font-family: var(--display);
   font-weight: 500;
-  font-size: clamp(34px, 5.2vw, 76px);
-  line-height: 1.04;
-  letter-spacing: -0.005em;
+  font-size: clamp(22px, 2.6vw, 32px);
+  line-height: 1.08;
   color: var(--umber);
+  margin-bottom: 10px;
+  letter-spacing: -0.005em;
   text-wrap: balance;
-  max-width: 22ch;
 }
-
-.insight-body {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(20px, 4vw, 48px);
+.middle-desc {
   font-family: var(--body);
   font-style: italic;
-  /* Bumped to match the body-text scale used elsewhere on the deck. */
-  font-size: clamp(17px, 1.55vw, 22px);
-  line-height: 1.62;
-  color: var(--umber);
+  font-size: clamp(15px, 1.4vw, 19px);
+  line-height: 1.55;
+  color: var(--umber-soft);
 }
-.insight-body p + p { margin-top: 0.65em; }
-@media (max-width: 720px) { .insight-body { grid-template-columns: 1fr; gap: 12px; } }
-
-.pulled {
-  font-family: var(--display);
-  font-style: italic;
-  font-weight: 500;
-  font-size: clamp(40px, 6vw, 88px);
-  line-height: 1.05;
-  color: var(--brick);
-  text-align: center;
-  padding: clamp(18px, 2.5vw, 28px) 0;
-  border-top: 1px solid var(--umber);
-  border-bottom: 1px solid var(--umber);
-  letter-spacing: -0.005em;
-  position: relative;
-}
-.pulled::before, .pulled::after {
-  content: '';
-  position: absolute;
-  left: 0; right: 0;
-  border-top: 1px solid var(--umber);
-}
-.pulled::before { top: -5px; }
-.pulled::after { bottom: -5px; }
+.middle-cell.gap .middle-headline { color: var(--brick); }
 
 /* ====================================================================
-   SLIDE 4 — THE WORKSHOP  (File. Read. Mark up. Keep.)
+   SLIDE 4 — THE WORKSHOP  (File. Set. Read. Keep.)
 ==================================================================== */
 .s-workshop {
   display: grid;
@@ -490,10 +497,7 @@ html, body {
 .workshop-stack .line { display: block; }
 .workshop-stack .punct { color: var(--ochre); }
 
-.workshop-flow {
-  display: grid;
-  gap: 0;
-}
+.workshop-flow { display: grid; gap: 0; }
 
 .flow-row {
   display: grid;
@@ -517,8 +521,6 @@ html, body {
 
 .flow-label {
   font-family: var(--sc);
-  /* Bumped from clamp(11px, 1.05vw, 13px). The smallcaps label is the
-     row's primary handle; needs to read at presentation distance. */
   font-size: clamp(13px, 1.25vw, 16px);
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -528,8 +530,6 @@ html, body {
 .flow-desc {
   font-family: var(--body);
   font-style: italic;
-  /* Bumped from clamp(13px, 1.2vw, 15px). The descriptions are the
-     pipeline copy a judge actually reads. */
   font-size: clamp(16px, 1.4vw, 19px);
   color: var(--umber-soft);
   line-height: 1.4;
@@ -537,7 +537,7 @@ html, body {
 }
 
 /* ====================================================================
-   SLIDE 5 — THE READING COPY  (editor mockup)
+   SLIDE 5 — SHIPPED  (editor mockup, framed as "what's live")
 ==================================================================== */
 .s-editor {
   display: grid;
@@ -549,11 +549,28 @@ html, body {
   text-align: center;
 }
 
+.shipped-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--sc);
+  font-size: clamp(11px, 1.1vw, 13px);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--brick);
+  margin-bottom: 6px;
+}
+.shipped-tag::before, .shipped-tag::after {
+  content: '';
+  width: 28px;
+  border-top: 1px solid var(--brick);
+}
+
 .editor-mockup {
   background: var(--linen);
   border-top: 2px solid var(--umber);
   padding: clamp(18px, 2.5vw, 32px) clamp(20px, 4vw, 56px) clamp(14px, 2vw, 24px);
-  max-width: 840px;
+  max-width: 880px;
   margin: 0 auto;
   width: 100%;
   position: relative;
@@ -640,71 +657,30 @@ html, body {
   padding: 0 1px;
 }
 
-/* The Contents preview — a small list of chapter labels styled to
-   echo the Chapter Navigation drawer in the live app. Sits beneath
-   the prose mockup, separated by a hairline rule. The current
-   chapter is marked with an ochre tick to suggest the live
-   current-position indicator. */
-.editor-contents-preview {
-  border-top: 0.5px solid var(--rule-faint);
-  margin-top: clamp(12px, 1.6vw, 18px);
+.editor-foot {
+  margin-top: clamp(14px, 2vw, 20px);
   padding-top: clamp(10px, 1.4vw, 14px);
-  max-width: 540px;
+  border-top: 0.5px solid var(--rule-faint);
   display: grid;
-  grid-template-columns: max-content 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   gap: clamp(14px, 2vw, 22px);
-  align-items: start;
 }
-.contents-preview-label {
+@media (max-width: 720px) { .editor-foot { grid-template-columns: 1fr; } }
+.editor-foot-cell .label {
   font-family: var(--sc);
-  /* Bumped from clamp(9px, 0.9vw, 11px). */
-  font-size: clamp(11px, 1.05vw, 13px);
-  letter-spacing: 0.18em;
+  font-size: 10px;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--umber-faint);
-  padding-top: 4px;
-  white-space: nowrap;
+  display: block;
+  margin-bottom: 4px;
 }
-.contents-preview-list {
-  display: flex;
-  flex-direction: column;
-}
-.contents-preview-row {
-  font-family: var(--body);
-  /* Bumped from clamp(11px, 1.05vw, 13px). */
-  font-size: clamp(14px, 1.3vw, 17px);
-  line-height: 1.55;
-  color: var(--umber-soft);
-  padding: 5px 0;
-  border-bottom: 0.5px solid var(--rule-faint);
-}
-.contents-preview-row:last-child { border-bottom: 0; }
-.contents-preview-roman {
-  font-family: var(--sc);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-size: 0.92em;
-  color: var(--umber);
-}
-.contents-preview-current {
-  color: var(--umber);
+.editor-foot-cell .val {
+  font-family: var(--display);
   font-style: italic;
-  position: relative;
-  padding-left: 14px;
-}
-.contents-preview-current::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 6px;
-  height: 1px;
-  background: var(--ochre);
-  transform: translateY(-50%);
-}
-.contents-preview-faded {
-  color: var(--umber-faint);
-  font-style: italic;
+  font-size: clamp(15px, 1.4vw, 18px);
+  color: var(--umber);
+  line-height: 1.3;
 }
 
 @media (max-width: 720px) {
@@ -713,7 +689,74 @@ html, body {
 }
 
 /* ====================================================================
-   SLIDE 6 — THE SCHOLAR'S APPARATUS
+   SLIDE 6 — THE READING ROOM  (coming next, three beats)
+==================================================================== */
+.s-room {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(18px, 2.5vw, 28px);
+  align-content: center;
+  max-width: 1040px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.room-beats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0;
+  border-top: 1px solid var(--umber);
+  border-bottom: 1px solid var(--umber);
+}
+@media (max-width: 880px) { .room-beats { grid-template-columns: 1fr; } }
+
+.room-beat {
+  padding: clamp(18px, 2.5vw, 28px) clamp(14px, 2vw, 24px);
+  border-right: 1px solid var(--umber);
+}
+.room-beat:last-child { border-right: 0; }
+@media (max-width: 880px) {
+  .room-beat { border-right: 0 !important; border-bottom: 1px solid var(--umber); }
+  .room-beat:last-child { border-bottom: 0; }
+}
+
+.room-roman {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(28px, 3vw, 40px);
+  color: var(--ochre);
+  margin-bottom: 10px;
+  letter-spacing: 0.04em;
+}
+.room-title {
+  font-family: var(--sc);
+  font-size: clamp(13px, 1.25vw, 15.5px);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--umber);
+  margin-bottom: 12px;
+}
+.room-headline {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1.1;
+  color: var(--umber);
+  margin-bottom: 10px;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+.room-desc {
+  font-family: var(--body);
+  font-style: italic;
+  font-size: clamp(15px, 1.4vw, 18px);
+  line-height: 1.55;
+  color: var(--umber-soft);
+}
+
+/* ====================================================================
+   SLIDE 7 — THE MARKED COPY  (apparatus list)
 ==================================================================== */
 .s-apparatus {
   display: grid;
@@ -753,7 +796,6 @@ html, body {
 
 .apparatus-title {
   font-family: var(--sc);
-  /* Bumped from clamp(11px, 1.1vw, 13.5px). */
   font-size: clamp(13px, 1.3vw, 16px);
   letter-spacing: 0.24em;
   text-transform: uppercase;
@@ -763,14 +805,13 @@ html, body {
 .apparatus-row .desc {
   font-family: var(--body);
   font-style: italic;
-  /* Bumped from clamp(13px, 1.25vw, 15.5px). */
   font-size: clamp(16px, 1.5vw, 20px);
   line-height: 1.5;
   color: var(--umber);
 }
 
 /* ====================================================================
-   SLIDE 7 — THE COMPOSITOR
+   SLIDE 8 — THE COMPOSITOR
 ==================================================================== */
 .s-compositor {
   display: grid;
@@ -833,7 +874,6 @@ html, body {
 .gloss-def {
   font-family: var(--body);
   font-style: italic;
-  /* Bumped from clamp(13px, 1.25vw, 15.5px). */
   font-size: clamp(16px, 1.5vw, 20px);
   line-height: 1.55;
   color: var(--umber);
@@ -848,7 +888,7 @@ html, body {
 }
 
 /* ====================================================================
-   SLIDE 8 — THE READING CULTURE (the shelf)
+   SLIDE 9 — THE SHELF
 ==================================================================== */
 .s-shelf {
   display: grid;
@@ -889,7 +929,6 @@ html, body {
 
 .shelf-title {
   font-family: var(--sc);
-  /* Bumped from clamp(11px, 1.1vw, 13px). */
   font-size: clamp(12px, 1.2vw, 15px);
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -911,165 +950,70 @@ html, body {
 .shelf-desc {
   font-family: var(--body);
   font-style: italic;
-  /* Bumped from clamp(12.5px, 1.2vw, 14.5px). */
   font-size: clamp(15px, 1.4vw, 19px);
   line-height: 1.55;
   color: var(--umber);
 }
 
 /* ====================================================================
-   SLIDE 9 — THE SUBSCRIPTION
+   SLIDE 10 — THE CLAIM
 ==================================================================== */
-.s-pricing {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  gap: clamp(12px, 2vw, 22px);
-  align-content: center;
-}
-
-.pricing-hero {
-  text-align: center;
-  display: grid;
-  gap: 4px;
-  padding: clamp(8px, 2vw, 16px) 0;
-}
-
-.pricing-hero .price {
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: clamp(132px, 22vw, 280px);
-  line-height: 0.88;
-  color: var(--umber);
-  letter-spacing: -0.025em;
-  display: inline-block;
-  font-feature-settings: "lnum" 1;
-}
-.pricing-hero .price .currency {
-  font-size: 0.5em;
-  vertical-align: 0.55em;
-  margin-right: 0.04em;
-  color: var(--ochre);
-}
-.pricing-hero .per {
-  font-family: var(--display);
-  font-style: italic;
-  font-weight: 500;
-  font-size: clamp(20px, 2.5vw, 30px);
-  color: var(--umber-soft);
-  margin-top: 4px;
-}
-.pricing-hero .alt {
-  font-family: var(--sc);
-  font-size: clamp(10px, 1vw, 12px);
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--brick);
-  margin-top: 8px;
-}
-
-.pricing-cols {
-  display: grid;
-  grid-template-columns: 1fr 1px 1fr;
-  gap: clamp(20px, 4vw, 56px);
-  border-top: 1px solid var(--umber);
-  padding-top: clamp(14px, 2vw, 22px);
-  max-width: 940px;
-  margin: 0 auto;
-  width: 100%;
-}
-.pricing-divider { background: var(--umber); width: 1px; }
-
-@media (max-width: 720px) {
-  .pricing-cols { grid-template-columns: 1fr; gap: 14px; }
-  .pricing-divider { display: none; }
-}
-
-.pricing-col-label {
-  font-family: var(--sc);
-  /* Bumped from clamp(11px, 1.1vw, 13px). */
-  font-size: clamp(13px, 1.25vw, 16px);
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  margin-bottom: 10px;
-}
-.pricing-col-label.free { color: var(--umber); }
-.pricing-col-label.pro { color: var(--ochre); }
-
-.pricing-col-list {
-  font-family: var(--body);
-  font-style: italic;
-  /* Bumped from clamp(13px, 1.2vw, 15px). */
-  font-size: clamp(16px, 1.45vw, 20px);
-  line-height: 1.6;
-  color: var(--umber);
-}
-.pricing-col-list li {
-  list-style: none;
-  padding: 6px 0;
-  border-bottom: 0.5px solid var(--rule-faint);
-}
-.pricing-col-list li:last-child { border-bottom: 0; }
-
-/* ====================================================================
-   SLIDE 10 — THE MOMENT
-==================================================================== */
-.s-moment {
+.s-claim {
   display: grid;
   grid-template-rows: 1fr auto;
-  gap: clamp(16px, 2.5vw, 28px);
+  gap: clamp(20px, 3vw, 36px);
+  align-content: center;
   text-align: center;
-  align-content: center;
+  padding: 0 clamp(8px, 2vw, 24px);
 }
 
-.moment-hero {
-  display: grid;
-  gap: clamp(10px, 1.5vw, 16px);
-  align-content: center;
-}
-
-.moment-years {
+.claim-statement {
   font-family: var(--display);
   font-weight: 500;
-  font-size: clamp(80px, 16vw, 220px);
-  line-height: 0.92;
-  letter-spacing: -0.024em;
+  font-size: clamp(40px, 6.4vw, 104px);
+  line-height: 1.02;
+  letter-spacing: -0.012em;
   color: var(--umber);
-  font-feature-settings: "lnum" 1;
-}
-.moment-years .arrow {
-  color: var(--ochre);
-  margin: 0 0.08em;
-  font-style: italic;
-  font-weight: 400;
-  display: inline-block;
-  transform: translateY(-0.04em);
-}
-
-.moment-caption {
-  font-family: var(--display);
-  font-style: italic;
-  font-weight: 500;
-  font-size: clamp(20px, 2.6vw, 32px);
-  color: var(--umber-soft);
-  line-height: 1.25;
   text-wrap: balance;
-  max-width: 24ch;
+  max-width: 22ch;
   margin: 0 auto;
+}
+.claim-statement .em {
+  font-style: italic;
+  color: var(--brick);
+  font-weight: 500;
+}
+.claim-statement .strike {
+  position: relative;
+  white-space: nowrap;
+}
+.claim-statement .strike::after {
+  content: '';
+  position: absolute;
+  left: -2%; right: -2%;
+  top: 52%;
+  border-top: 3px solid var(--ochre);
+  transform: rotate(-2deg);
 }
 
-.moment-bottom {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(20px, 4vw, 56px);
-  text-align: left;
-  border-top: 1px solid var(--umber);
-  padding-top: clamp(14px, 2vw, 22px);
-  max-width: 920px;
+.claim-byline {
+  font-family: var(--body);
+  font-style: italic;
+  font-size: clamp(16px, 1.6vw, 22px);
+  color: var(--umber-soft);
+  max-width: 56ch;
   margin: 0 auto;
-  width: 100%;
+  border-top: 1px solid var(--umber);
+  padding-top: clamp(14px, 2vw, 20px);
 }
-@media (max-width: 720px) {
-  .moment-bottom { grid-template-columns: 1fr; gap: 14px; }
+.claim-byline strong {
+  font-family: var(--sc);
+  font-style: normal;
+  font-size: 0.82em;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--brick);
+  font-weight: 400;
 }
 
 /* ====================================================================
@@ -1080,12 +1024,12 @@ html, body {
   flex-direction: column;
   justify-content: center;
   align-items: stretch;
-  padding: clamp(56px, 8vw, 100px) clamp(24px, 6vw, 80px);
+  padding: clamp(48px, 7vw, 90px) clamp(24px, 6vw, 80px);
 }
 
 .closing-inner {
   text-align: center;
-  max-width: 720px;
+  max-width: 760px;
   margin: 0 auto;
   width: 100%;
 }
@@ -1095,7 +1039,7 @@ html, body {
   font-weight: 500;
   font-size: clamp(40px, 6vw, 80px);
   line-height: 1.04;
-  margin: clamp(20px, 3vw, 32px) 0 18px;
+  margin: clamp(16px, 2.4vw, 26px) 0 14px;
   color: var(--umber);
   letter-spacing: -0.005em;
   text-wrap: balance;
@@ -1104,22 +1048,42 @@ html, body {
 .closing-body {
   font-family: var(--body);
   font-style: italic;
-  /* Bumped from clamp(15px, 1.5vw, 18px). The closing pitch body
-     wants to read with slightly more weight than ordinary body
-     text since it carries the final summary. */
   font-size: clamp(18px, 1.7vw, 22px);
   line-height: 1.6;
   color: var(--umber);
-  max-width: 620px;
-  margin: 0 auto;
+  max-width: 560px;
+  margin: 0 auto 18px;
 }
 
-.closing-bottom {
-  margin-top: clamp(28px, 4vw, 40px);
+.closing-url-block {
+  margin-top: clamp(20px, 3vw, 32px);
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+
+.closing-live-tag {
+  font-family: var(--sc);
+  font-size: clamp(11px, 1.1vw, 13px);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--brick);
+}
+
+.closing-url {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(30px, 4.4vw, 56px);
+  letter-spacing: 0.02em;
+  color: var(--umber);
+  text-decoration: none;
+  border-bottom: 1.5px solid var(--umber);
+  padding-bottom: 4px;
+  display: inline-block;
 }
 
 .closing-dateline {
-  margin-top: 12px;
+  margin-top: 18px;
   font-family: var(--sc);
   font-size: clamp(10px, 1vw, 12px);
   letter-spacing: 0.32em;
@@ -1138,7 +1102,7 @@ html, body {
 
 .closing-corners {
   position: absolute;
-  bottom: 32px;
+  bottom: 30px;
   left: 0; right: 0;
   display: flex;
   justify-content: space-between;
@@ -1150,7 +1114,6 @@ html, body {
   letter-spacing: 0.04em;
   pointer-events: none;
 }
-
 </style>
 </head>
 <body>
@@ -1170,7 +1133,10 @@ html, body {
       <div class="rule-double" data-reveal></div>
       <div class="cover-subtitle" data-reveal>A personal classics workshop.</div>
       <div class="rule-double" data-reveal></div>
-      <div class="cover-dateline" data-reveal>Editio MMXXVI</div>
+      <div class="cover-url-block">
+        <span class="cover-live-tag" data-reveal>Live &middot; Editio Prima</span>
+        <a href="https://ilya.msagent.ai" class="cover-url" data-reveal>ilya.msagent.ai</a>
+      </div>
     </div>
     <div class="cover-fleuron" data-reveal>&#10086;</div>
   </div>
@@ -1198,11 +1164,11 @@ html, body {
         <div class="problem-cols">
           <div data-reveal>
             <div class="col-title">The Inheritance</div>
-            <div class="body-text">Tolstoy. Austen. Dostoevsky. Eliot. Dickens. Kafka. The literature that shaped the modern world &mdash; available, free, to anyone with a browser, through Project Gutenberg.</div>
+            <div class="body-text">Tolstoy. Austen. Dostoevsky. Eliot. Dickens. Kafka. The literature that shaped the modern world &mdash; available, free, to anyone with a browser.</div>
           </div>
           <div data-reveal>
             <div class="col-title">The State of Affairs</div>
-            <div class="body-text">The files arrive as plain text. Hard line breaks at seventy characters. Boilerplate three pages long. Straight quotes and ASCII dashes. The books that deserved the most care have received the least.</div>
+            <div class="body-text">The files arrive as plain text. Hard line breaks at seventy characters. Boilerplate three pages long. The books that deserved the most care have received the least.</div>
           </div>
         </div>
       </div>
@@ -1210,36 +1176,45 @@ html, body {
     <div class="footer">&#10086;</div>
   </div>
 
-  <!-- ========== 3. A READER'S COPY ========== -->
+  <!-- ========== 3. THE MISSING MIDDLE ========== -->
   <div class="slide" data-index="2">
     <div class="masthead">
       <div class="masthead-inner">
         <div class="masthead-bar">
           <div class="masthead-row">
             <span class="left">Ilya &middot; Vol I &middot; No I</span>
-            <span class="center">A Reader's Copy</span>
+            <span class="center">The Missing Middle</span>
             <span class="right">p. 03 / 11</span>
           </div>
         </div>
       </div>
     </div>
     <div class="body">
-      <div class="s-insight">
-        <div data-reveal>
-          <span class="kicker">An Editorial &mdash; on Marginalia</span>
+      <div class="s-middle">
+        <div class="middle-top">
+          <div data-reveal><span class="kicker">An Observation</span></div>
+          <h2 class="headline" data-reveal style="max-width: 22ch;">Two industries have solved half the problem each. Nobody has solved both.</h2>
         </div>
-        <h2 class="insight-headline" data-reveal>Every serious reader has a marked-up copy of something they love.</h2>
-        <div class="insight-body">
-          <div data-reveal>
-            <p>A paperback with a cracked spine and a pencilled margin. An underlined passage discovered years later. The handwriting of a younger self beside a line of Middlemarch.</p>
-            <p>The personal reading copy &mdash; the one that accumulated marks over months of careful attention &mdash; is the most intimate object in a reader's life.</p>
+        <div class="middle-cols">
+          <div class="middle-cell" data-reveal>
+            <div class="middle-num">i.</div>
+            <div class="middle-title">Publishers</div>
+            <div class="middle-headline">Reading, beautifully solved.</div>
+            <div class="middle-desc">Editorial typography, careful design, considered margins &mdash; available for any new release, at the cover price.</div>
           </div>
-          <div data-reveal>
-            <p>There has never been a digital equivalent.</p>
-            <p>Books arrive on a screen, are read, and leave no trace. Nothing is kept. The reader's attention dissolves the moment the tab is closed.</p>
+          <div class="middle-cell" data-reveal>
+            <div class="middle-num">ii.</div>
+            <div class="middle-title">Archives</div>
+            <div class="middle-headline">Access, technically solved.</div>
+            <div class="middle-desc">Seventy thousand works, machine-washed and dumped to plain text. Free in every sense, including the absence of care.</div>
+          </div>
+          <div class="middle-cell gap" data-reveal>
+            <div class="middle-num">iii.</div>
+            <div class="middle-title">The Gap</div>
+            <div class="middle-headline">Both, for the canon.</div>
+            <div class="middle-desc">Middlemarch deserves the same physical care as a hardback you'd buy. It has been waiting two centuries for it.</div>
           </div>
         </div>
-        <div class="pulled" data-reveal>Ilya keeps it.</div>
       </div>
     </div>
     <div class="footer">&#10086;</div>
@@ -1262,8 +1237,8 @@ html, body {
       <div class="s-workshop">
         <div class="workshop-stack">
           <span class="line" data-reveal>File<span class="punct">.</span></span>
+          <span class="line" data-reveal>Set<span class="punct">.</span></span>
           <span class="line" data-reveal>Read<span class="punct">.</span></span>
-          <span class="line" data-reveal>Mark&nbsp;up<span class="punct">.</span></span>
           <span class="line" data-reveal>Keep<span class="punct">.</span></span>
         </div>
         <div class="workshop-flow">
@@ -1271,21 +1246,21 @@ html, body {
             <span class="flow-num">i.</span>
             <div>
               <span class="flow-label">Paste an address. Or a title. Or a number.</span>
-              <span class="flow-desc">A Gutenberg URL, the name of an author, a numeric ebook ID. One field. The smart compositor recognises which is which.</span>
+              <span class="flow-desc">A Gutenberg URL, the name of an author, a numeric ebook ID. One field. Ilya recognises which is which.</span>
             </div>
           </div>
           <div class="flow-row" data-reveal>
             <span class="flow-num">ii.</span>
             <div>
               <span class="flow-label">Ilya sets the edition</span>
-              <span class="flow-desc">Boilerplate stripped. Illustration markers gone. Dedications preserved. Chapters and books recognised, contents pages set as a real index, footnotes framed properly. Curly quotes restored. The whole book reset in linen and umber.</span>
+              <span class="flow-desc">Boilerplate stripped. Illustration markers gone. Dedications preserved. Chapters recognised, contents pages set as a real index. The whole book reset in linen and umber.</span>
             </div>
           </div>
           <div class="flow-row" data-reveal>
             <span class="flow-num">iii.</span>
             <div>
               <span class="flow-label">Mark it up &mdash; or simply read</span>
-              <span class="flow-desc">An editor that looks like a well-bound book. Drop caps at chapter openings. A chapter navigation drawer for long works. Auto-saves every two seconds. Stays yours.</span>
+              <span class="flow-desc">An editor that looks like a well-bound book. Drop caps at chapter openings. Auto-saves every two seconds. Stays yours.</span>
             </div>
           </div>
           <div class="flow-row" data-reveal>
@@ -1301,14 +1276,14 @@ html, body {
     <div class="footer">&#10086;</div>
   </div>
 
-  <!-- ========== 5. THE READING COPY ========== -->
+  <!-- ========== 5. SHIPPED ========== -->
   <div class="slide" data-index="4">
     <div class="masthead">
       <div class="masthead-inner">
         <div class="masthead-bar">
           <div class="masthead-row">
             <span class="left">Ilya &middot; Vol I &middot; No I</span>
-            <span class="center">The Reading Copy</span>
+            <span class="center">Shipped &middot; In Production</span>
             <span class="right">p. 05 / 11</span>
           </div>
         </div>
@@ -1317,8 +1292,8 @@ html, body {
     <div class="body">
       <div class="s-editor">
         <div class="editor-top">
-          <div data-reveal><span class="kicker">A Quiet Room</span></div>
-          <h2 class="headline" data-reveal style="margin-top:8px;">The text, and the reader.</h2>
+          <div data-reveal><span class="shipped-tag">Live Today &middot; ilya.msagent.ai</span></div>
+          <h2 class="headline" data-reveal style="margin-top:6px;">A printed book, in a browser.</h2>
         </div>
         <div class="editor-mockup" data-reveal>
           <div class="editor-running">
@@ -1334,24 +1309,18 @@ html, body {
             <p><span class="dropcap">A</span>ll happy families are alike; <span class="editor-mark">each unhappy family is unhappy in its own way.</span></p>
             <p>Everything was in confusion in the Oblonskys' house. The wife had discovered that the husband was carrying on an intrigue with a French girl, who had been a governess in their family, and she had announced to her husband that she could not go on living in the same house with him.</p>
           </div>
-          <div class="editor-contents-preview">
-            <div class="contents-preview-label">From the Contents</div>
-            <div class="contents-preview-list">
-              <div class="contents-preview-row">
-                <span class="contents-preview-roman">Part the First</span>
-              </div>
-              <div class="contents-preview-row contents-preview-current">
-                <span>Chapter the First &mdash; Oblonsky</span>
-              </div>
-              <div class="contents-preview-row">
-                <span>Chapter the Second &mdash; The Telegram</span>
-              </div>
-              <div class="contents-preview-row">
-                <span>Chapter the Third &mdash; The Family Tutor</span>
-              </div>
-              <div class="contents-preview-row contents-preview-faded">
-                <span>&hellip; thirty-five further chapters</span>
-              </div>
+          <div class="editor-foot">
+            <div class="editor-foot-cell">
+              <span class="label">On Sign-up</span>
+              <span class="val">Three classics file themselves to your shelf.</span>
+            </div>
+            <div class="editor-foot-cell">
+              <span class="label">The Pipeline</span>
+              <span class="val">Boilerplate, illustrations, footnotes &mdash; all properly handled.</span>
+            </div>
+            <div class="editor-foot-cell">
+              <span class="label">Your Position</span>
+              <span class="val">Remembered the moment you leave. Restored when you return.</span>
             </div>
           </div>
         </div>
@@ -1360,48 +1329,43 @@ html, body {
     <div class="footer">&#10086;</div>
   </div>
 
-  <!-- ========== 6. THE SCHOLAR'S APPARATUS ========== -->
+  <!-- ========== 6. THE READING ROOM ========== -->
   <div class="slide" data-index="5">
     <div class="masthead">
       <div class="masthead-inner">
         <div class="masthead-bar">
           <div class="masthead-row">
             <span class="left">Ilya &middot; Vol I &middot; No I</span>
-            <span class="center">The Scholar's Apparatus</span>
+            <span class="center">The Reading Room</span>
             <span class="right">p. 06 / 11</span>
           </div>
         </div>
       </div>
     </div>
     <div class="body">
-      <div class="s-apparatus">
-        <div data-reveal><span class="kicker">More than a Reading Copy</span></div>
-        <h2 class="headline" data-reveal>Highlights. Marginalia. A reading journal. A physical book.</h2>
-        <div class="apparatus-list">
-          <div class="apparatus-row" data-reveal>
-            <span class="apparatus-roman">I.</span>
-            <span class="apparatus-title">Waxpencil Highlights</span>
-            <span class="desc">Select a passage in Read Mode. It stays marked, in warm ochre, across every subsequent session.</span>
+      <div class="s-room">
+        <div>
+          <div data-reveal><span class="kicker">Next to the Press</span></div>
+          <h2 class="headline" data-reveal style="margin-top: 6px; max-width: 22ch;">From the writing desk to the reading chair.</h2>
+        </div>
+        <div class="room-beats">
+          <div class="room-beat" data-reveal>
+            <div class="room-roman">i.</div>
+            <div class="room-title">Read Mode</div>
+            <div class="room-headline">The toolbar vanishes. The text takes everything.</div>
+            <div class="room-desc">A dedicated reading surface, separate from the editor. The top strip becomes a running head. The measure tightens.</div>
           </div>
-          <div class="apparatus-row" data-reveal>
-            <span class="apparatus-roman">II.</span>
-            <span class="apparatus-title">Marginalia</span>
-            <span class="desc">Attach a note to any marked passage. On desktop, the note appears in the right margin, connected by a hairline rule.</span>
+          <div class="room-beat" data-reveal>
+            <div class="room-roman">ii.</div>
+            <div class="room-title">Continuity</div>
+            <div class="room-headline">Open the book. It opens at the right paragraph.</div>
+            <div class="room-desc">Your reading position promoted from the local browser to the cloud. Laptop to phone, paragraph to paragraph. Invisible infrastructure.</div>
           </div>
-          <div class="apparatus-row" data-reveal>
-            <span class="apparatus-roman">III.</span>
-            <span class="apparatus-title">The Reading Journal</span>
-            <span class="desc">A companion writing space attached to each edition. For thoughts too long to fit in a line.</span>
-          </div>
-          <div class="apparatus-row" data-reveal>
-            <span class="apparatus-roman">IV.</span>
-            <span class="apparatus-title">Export</span>
-            <span class="desc">Print-ready PDF in the editorial typography, or ePub with chapter structure intact. Marginalia travel as numbered endnotes.</span>
-          </div>
-          <div class="apparatus-row" data-reveal>
-            <span class="apparatus-roman">V.</span>
-            <span class="apparatus-title">The Printed Edition</span>
-            <span class="desc">Cream stock. Perfect bound. Six by nine. The reader's name on the title page. <em>A Personal Edition.</em></span>
+          <div class="room-beat" data-reveal>
+            <div class="room-roman">iii.</div>
+            <div class="room-title">The Quiet Record</div>
+            <div class="room-headline">A streak in the masthead. Not a badge. A record.</div>
+            <div class="room-desc">Consecutive days of return, set in italic numerals. The kind a careful reader keeps for themselves.</div>
           </div>
         </div>
       </div>
@@ -1409,30 +1373,79 @@ html, body {
     <div class="footer">&#10086;</div>
   </div>
 
-  <!-- ========== 7. THE COMPOSITOR ========== -->
+  <!-- ========== 7. THE MARKED COPY ========== -->
   <div class="slide" data-index="6">
     <div class="masthead">
       <div class="masthead-inner">
         <div class="masthead-bar">
           <div class="masthead-row">
             <span class="left">Ilya &middot; Vol I &middot; No I</span>
-            <span class="center">The Compositor</span>
+            <span class="center">The Marked Copy</span>
             <span class="right">p. 07 / 11</span>
           </div>
         </div>
       </div>
     </div>
     <div class="body">
+      <div class="s-apparatus">
+        <div data-reveal><span class="kicker">More than a Reading Copy</span></div>
+        <h2 class="headline" data-reveal>Highlights. Marginalia. A reading journal. A printed book.</h2>
+        <div class="apparatus-list">
+          <div class="apparatus-row" data-reveal>
+            <span class="apparatus-roman">I.</span>
+            <span class="apparatus-title">Wax-pencil Highlights</span>
+            <span class="desc">Select a passage. It stays marked, in warm ochre, across every subsequent session.</span>
+          </div>
+          <div class="apparatus-row" data-reveal>
+            <span class="apparatus-roman">II.</span>
+            <span class="apparatus-title">Marginalia</span>
+            <span class="desc">Attach a thought to any marked passage. On desktop, the note sits in the gutter, connected by a hairline rule.</span>
+          </div>
+          <div class="apparatus-row" data-reveal>
+            <span class="apparatus-roman">III.</span>
+            <span class="apparatus-title">The Reading Journal</span>
+            <span class="desc">A private writing space attached to each edition. For the thoughts too long to fit in a margin.</span>
+          </div>
+          <div class="apparatus-row" data-reveal>
+            <span class="apparatus-roman">IV.</span>
+            <span class="apparatus-title">Export</span>
+            <span class="desc">Print-ready PDF in the editorial typography, or ePub with chapters intact. Marginalia travel as numbered endnotes.</span>
+          </div>
+          <div class="apparatus-row" data-reveal>
+            <span class="apparatus-roman">V.</span>
+            <span class="apparatus-title">The Printed Edition</span>
+            <span class="desc">Cream stock. Perfect bound. The reader's name on the title page. <em>A Personal Edition.</em></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">&#10086;</div>
+  </div>
+
+  <!-- ========== 8. THE COMPOSITOR ========== -->
+  <div class="slide" data-index="7">
+    <div class="masthead">
+      <div class="masthead-inner">
+        <div class="masthead-bar">
+          <div class="masthead-row">
+            <span class="left">Ilya &middot; Vol I &middot; No I</span>
+            <span class="center">The AI Compositor</span>
+            <span class="right">p. 08 / 11</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="body">
       <div class="s-compositor">
-        <div data-reveal><span class="kicker">Where the Machine Reads with You</span></div>
+        <div data-reveal><span class="kicker">A Well-read Companion</span></div>
         <h2 class="headline" data-reveal style="max-width: 22ch;">Not every book is a novel. Not every novel sets cleanly.</h2>
-        <p class="body-text" data-reveal style="max-width: 64ch;">The deterministic pipeline handles novels beautifully. The AI Compositor handles the rest &mdash; plays with marginal stage directions, poetry where the line break is the argument, scholarly editions drowning in footnotes, sixty pages of untranslated French. Long-press any word in Read Mode and a brief gloss appears, in Ilya's voice. Two to four sentences. Not a dictionary entry. A note from a well-read companion who has thought about this passage before.</p>
+        <p class="body-text" data-reveal style="max-width: 64ch;">A one-tap AI pass for plays with marginal stage directions, poetry where the line break is the argument, scholarly editions drowning in footnotes. Hover any archaic word, untranslated phrase, or obscure allusion &mdash; a brief gloss appears. Two to four sentences. Sourced. Confident. The app reading alongside you.</p>
         <div class="compositor-glosses">
           <div class="gloss" data-reveal>
             <span class="gloss-label">A Gloss &mdash; English</span>
-            <div class="gloss-term">sempiternal</div>
+            <div class="gloss-term">apophthegm</div>
             <div class="gloss-divider"></div>
-            <div class="gloss-def">Everlasting; of endless duration. Browning used it to mean something closer to <em>unvarying</em> than merely <em>long.</em></div>
+            <div class="gloss-def">A pithy maxim, polished by long use. Bacon's <em>Apophthegmes New and Old</em> made the form fashionable in English; Carlyle uses it to mean a saying that has earned the right to be brief.</div>
           </div>
           <div class="gloss" data-reveal>
             <span class="gloss-label"><span class="lang">FR</span> A Gloss &mdash; French</span>
@@ -1446,15 +1459,15 @@ html, body {
     <div class="footer">&#10086;</div>
   </div>
 
-  <!-- ========== 8. THE READING CULTURE ========== -->
-  <div class="slide" data-index="7">
+  <!-- ========== 9. THE SHELF ========== -->
+  <div class="slide" data-index="8">
     <div class="masthead">
       <div class="masthead-inner">
         <div class="masthead-bar">
           <div class="masthead-row">
             <span class="left">Ilya &middot; Vol I &middot; No I</span>
             <span class="center">The Reading Culture</span>
-            <span class="right">p. 08 / 11</span>
+            <span class="right">p. 09 / 11</span>
           </div>
         </div>
       </div>
@@ -1467,20 +1480,20 @@ html, body {
           <div class="shelf-cell" data-reveal>
             <div class="shelf-num">i.</div>
             <div class="shelf-title">From the Editors</div>
-            <div class="shelf-headline">Three to five works. Weekly. With a note.</div>
-            <div class="shelf-desc">A curated section below the masthead, grouped under a themed kicker. Filed with one tap.</div>
+            <div class="shelf-headline">A curated front page. The Russian Winter. The Gothic Season.</div>
+            <div class="shelf-desc">Themed groupings with two sentences of conviction and a one-tap filing action. Discovery as a literary magazine, not a search query.</div>
           </div>
           <div class="shelf-cell" data-reveal>
             <div class="shelf-num">ii.</div>
-            <div class="shelf-title">The Daily Dispatch</div>
+            <div class="shelf-title">The Morning Dispatch</div>
             <div class="shelf-headline">A passage from your current book, by morning post.</div>
-            <div class="shelf-desc">Opt-in. One to two pages ahead of where you left off. It arrives like correspondence.</div>
+            <div class="shelf-desc">Opt-in. A page or two ahead of where you left off. A quiet summons back to the reading.</div>
           </div>
           <div class="shelf-cell" data-reveal>
             <div class="shelf-num">iii.</div>
             <div class="shelf-title">Public Shelves</div>
             <div class="shelf-headline">A reader's library at a personal address.</div>
-            <div class="shelf-desc">Make your shelf visible. Others can browse it and file any edition with one tap. With a note beside each filing if you wish.</div>
+            <div class="shelf-desc">Make your shelf visible. A window into what you're reading, shareable as a link &mdash; a quiet act of literary self-expression.</div>
           </div>
           <div class="shelf-cell" data-reveal>
             <div class="shelf-num">iv.</div>
@@ -1494,85 +1507,28 @@ html, body {
     <div class="footer">&#10086;</div>
   </div>
 
-  <!-- ========== 9. THE SUBSCRIPTION ========== -->
-  <div class="slide" data-index="8">
-    <div class="masthead">
-      <div class="masthead-inner">
-        <div class="masthead-bar">
-          <div class="masthead-row">
-            <span class="left">Ilya &middot; Vol I &middot; No I</span>
-            <span class="center">The Subscription</span>
-            <span class="right">p. 09 / 11</span>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="body">
-      <div class="s-pricing">
-        <div class="pricing-hero">
-          <div data-reveal><span class="kicker kicker-brick">Ilya Pro &mdash; The Full Apparatus</span></div>
-          <div class="price" data-reveal><span class="currency">$</span>7</div>
-          <div class="per" data-reveal>per month <span style="color:var(--umber-faint); font-style:normal; font-family:var(--sc); font-size:0.55em; letter-spacing:0.22em; vertical-align:0.25em;">&nbsp;OR&nbsp;</span> $60 the year</div>
-          <div class="alt" data-reveal>The free tier is complete &mdash; not crippled.</div>
-        </div>
-        <div class="pricing-cols">
-          <div data-reveal>
-            <div class="pricing-col-label free">Ilya &mdash; Free, in perpetuity</div>
-            <ul class="pricing-col-list">
-              <li>File any edition from Project Gutenberg</li>
-              <li>The reading copy editor, in full</li>
-              <li>Highlights and marginalia</li>
-              <li>Your private library, without limit</li>
-              <li>The Daily Dispatch</li>
-            </ul>
-          </div>
-          <div class="pricing-divider"></div>
-          <div data-reveal>
-            <div class="pricing-col-label pro">Ilya Pro &mdash; The Apparatus</div>
-            <ul class="pricing-col-list">
-              <li>The AI Compositor for plays, verse, and difficult texts</li>
-              <li>The Annotated Edition &mdash; on-demand glosses</li>
-              <li>Export to PDF and ePub with full marginalia</li>
-              <li>Reading Circles, up to eight readers</li>
-              <li>The Printed Edition <em style="color:var(--umber-faint);">&mdash; per book, at cost</em></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="footer">&#10086;</div>
-  </div>
-
-  <!-- ========== 10. THE MOMENT ========== -->
+  <!-- ========== 10. THE CLAIM ========== -->
   <div class="slide" data-index="9">
     <div class="masthead">
       <div class="masthead-inner">
         <div class="masthead-bar">
           <div class="masthead-row">
             <span class="left">Ilya &middot; Vol I &middot; No I</span>
-            <span class="center">The Moment</span>
+            <span class="center">The Claim</span>
             <span class="right">p. 10 / 11</span>
           </div>
         </div>
       </div>
     </div>
     <div class="body">
-      <div class="s-moment">
-        <div class="moment-hero">
-          <div data-reveal><span class="kicker">An Expanding Canon</span></div>
-          <div class="moment-years" data-reveal>1929 <span class="arrow">&rarr;</span> 2025</div>
-          <div class="moment-caption" data-reveal>Each year, the public domain grows. The reading experience has not kept pace.</div>
-        </div>
-        <div class="moment-bottom">
-          <div data-reveal>
-            <div class="col-title">The canon expands</div>
-            <div class="body-text">On January 1, 2025, every work first published in 1929 entered the public domain. Hemingway's <em>A Farewell to Arms.</em> Faulkner's <em>The Sound and the Fury.</em> Woolf's <em>A Room of One's Own.</em> Works from 1930 will follow. The catalog is growing faster than it ever has.</div>
-          </div>
-          <div data-reveal>
-            <div class="col-title">No one is building for the reader</div>
-            <div class="body-text">Kindle does not carry public domain works with care. Project Gutenberg is a utility, not a workshop. Notion and Standard Notes are writing tools. Nothing on the market is designed for the reader who wants to engage seriously with a text, mark it up, keep their notes, and hold the result in their hands. <em>Ilya is built for that reader.</em></div>
-          </div>
-        </div>
+      <div class="s-claim">
+        <h2 class="claim-statement" data-reveal>
+          The public domain doesn't need a better archive. It needs a product that <span class="em">takes it seriously.</span>
+        </h2>
+        <p class="claim-byline" data-reveal>
+          <strong>The thesis</strong><br>
+          Seventy thousand works. Two hundred years of literature, philosophy, drama, and science. Free to everyone. Waiting for someone to treat them the way a careful reader would. <em>That is what Ilya is for.</em>
+        </p>
       </div>
     </div>
     <div class="footer">&#10086;</div>
@@ -1589,12 +1545,14 @@ html, body {
       <div class="rule-double" data-reveal></div>
       <div data-reveal style="margin-top:14px;"><span class="kicker">Take up the Reading</span></div>
       <h2 class="closing-headline" data-reveal>The workshop is open.</h2>
-      <p class="closing-body" data-reveal>Ilya is a personal classics workshop. File public domain editions, mark them up at your leisure, and keep your reading copies on a shelf that only you can see.</p>
-      <div class="closing-bottom">
-        <div class="rule-double" data-reveal></div>
-        <div class="closing-dateline" data-reveal>Ilya &middot; A Personal Classics Workshop &middot; Lectori Salutem</div>
-        <div class="closing-maker" data-reveal>Designed and built by Nina Mir</div>
+      <p class="closing-body" data-reveal>File public domain editions, mark them up at your leisure, and keep your reading copies on a shelf that only you can see.</p>
+      <div class="rule-double" data-reveal></div>
+      <div class="closing-url-block">
+        <span class="closing-live-tag" data-reveal>Available now</span>
+        <a href="https://ilya.msagent.ai" class="closing-url" data-reveal>ilya.msagent.ai</a>
       </div>
+      <div class="closing-dateline" data-reveal>Ilya &middot; A Personal Classics Workshop &middot; Editio Prima</div>
+      <div class="closing-maker" data-reveal>Designed and built by Nina Mir</div>
     </div>
   </div>
 
