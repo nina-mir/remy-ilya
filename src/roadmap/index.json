@@ -3,10 +3,11 @@
   "lanes": [
     {
       "name": "The Reading Room",
-      "narrative": "Start with a distraction-free reading mode, end with a daily reading habit that makes Ilya the first thing a reader opens in the morning.",
+      "narrative": "Deepen the act of reading itself — from a distraction-free surface, through a place that follows you across every device, to a quiet record of the habit taking hold.",
       "items": [
-        "read-mode.md",
         "chapter-nav.md",
+        "read-mode.md",
+        "bookmark.md",
         "reading-progress.md"
       ]
     },
